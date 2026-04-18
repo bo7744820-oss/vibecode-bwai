@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 50px;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        input[type="text"] {
+            padding: 10px;
+            width: 70%;
+            border: none;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #ff5252;
+        }
+        .weather-info {
+            margin-top: 20px;
+        }
+        .weather-info h2 {
+            margin: 0;
+        }
+        .weather-info p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Weather App</h1>
+        <input type="text" id="city" placeholder="Enter city name">
+        <button onclick="getWeather()">Get Weather</button>
+        <div class="weather-info" id="weather"></div>
+    </div>
+
+    <script>
+        async function getWeather() {
+            const city = document.getElementById('city').value;
+            if (!city) {
+                alert('Please enter a city name');
+                return;
+            }
+            try {
+                const response = await fetch(`https://wttr.in/${city}?format=j1`);
+                const data = await response.json();
+                const current = data.current_condition[0];
+                const location = data.nearest_area[0];
+                document.getElementById('weather').innerHTML = `
+                    <h2>${location.areaName[0].value}, ${location.country[0].value}</h2>
+                    <p>Temperature: ${current.temp_C}°C / ${current.temp_F}°F</p>
+                    <p>Condition: ${current.weatherDesc[0].value}</p>
+                    <p>Humidity: ${current.humidity}%</p>
+                    <p>Wind: ${current.windspeedKmph} km/h</p>
+                `;
+            } catch (error) {
+                document.getElementById('weather').innerHTML = '<p>Error fetching weather data. Please try again.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
